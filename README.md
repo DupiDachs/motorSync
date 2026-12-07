@@ -29,7 +29,6 @@ cd
 mkdir klipper_functions
 cd klipper_functions
 ln -s ../motorSync/klipper_functions/motorSync_accel.py motorSync_accel.py
-ln -s ../motorSync/klipper_functions/motorSync_noise.py  motorSync_noise.py
 ```
 Symbolic link for the yaml file for letting klipper know where to find the python files.
 ```
@@ -93,63 +92,24 @@ motors_sync has a big potential of speedup using the BUZZ Macro of motorSync. In
 This was measured with the previous fixed-iteration search; the adaptive search usually needs fewer measurements.
 
 ## Example output
-Output of the previous fixed-iteration version. The new version additionally prints a line like `Minimum confirmed at 4 (left ..., here ..., right ...)` and the number of measurements per axis.
+A VZbot 330 with a Beacon accelerometer and 32 microsteps (Klipper's own "accelerometer measurements started" / "Writing raw accelerometer data" lines are left out).
 ```
-22:23:29; $ MOTSYNC_SYNC
-22:23:29; echo: MOTSYNC: Starting AWD motor synchronization for
-22:23:29; echo: MOTSYNC: microstepping of 32 and a fullstep distance of 0.1 mm.
-22:23:29; echo: MOTSYNC: Home and move to center.
-22:23:42; echo: MOTSYNC: Measure noise.
-22:23:44; echo: MOTSYNC: Determined noise as (x,y,z) (313.37407302049183, 377.71019840573774, 9218.900971946721).
-22:23:44; echo: MOTSYNC: Optimize for best X position.
-22:23:44; echo: MOTSYNC: Evaluate synchronization at microstep position -16.0
-22:23:46; echo: MOTSYNC: Synchronization factor is 131.10201682386037.
-22:23:46; echo: MOTSYNC: Evaluate synchronization at microstep position -8.0
-22:23:48; echo: MOTSYNC: Synchronization factor is 122.75476548584527.
-22:23:48; echo: MOTSYNC: Evaluate synchronization at microstep position 0.0
-22:23:50; echo: MOTSYNC: Synchronization factor is 10.144989450044031.
-22:23:50; echo: MOTSYNC: Evaluate synchronization at microstep position 8.0
-22:23:52; echo: MOTSYNC: Synchronization factor is 2.9955519500327896.
-22:23:52; echo: MOTSYNC: Evaluate synchronization at microstep position 16.0
-22:23:54; echo: MOTSYNC: Synchronization factor is 15.33262148629301.
-22:23:54; echo: MOTSYNC: Evaluate synchronization at microstep position 12.0
-22:23:56; echo: MOTSYNC: Synchronization factor is 3.403840422775477.
-22:23:56; echo: MOTSYNC: Evaluate synchronization at microstep position 4.0
-22:23:58; echo: MOTSYNC: Synchronization factor is 2.5624780210309894.
-22:23:58; echo: MOTSYNC: Evaluate synchronization at microstep position 10.0
-22:24:00; echo: MOTSYNC: Synchronization factor is 3.307435555259079.
-22:24:00; echo: MOTSYNC: Evaluate synchronization at microstep position 6.0
-22:24:02; echo: MOTSYNC: Synchronization factor is 2.829363542729999.
-22:24:02; echo: MOTSYNC: Evaluate synchronization at microstep position 9.0
-22:24:04; echo: MOTSYNC: Synchronization factor is 2.585406277696018.
-22:24:04; echo: MOTSYNC: Evaluate synchronization at microstep position 7.0
-22:24:06; echo: MOTSYNC: Synchronization factor is 2.6128725245745064.
-22:24:06; echo: MOTSYNC: Final x synchronization factor is 2.5624780210309894
-22:24:06; echo: MOTSYNC: Final position is 4 microstep(s)
-22:24:06; echo: MOTSYNC: Optimize for best Y position.
-22:24:06; echo: MOTSYNC: Evaluate synchronization at microstep position -16.0
-22:24:08; echo: MOTSYNC: Synchronization factor is 2.1976272697568.
-22:24:08; echo: MOTSYNC: Evaluate synchronization at microstep position -8.0
-22:24:10; echo: MOTSYNC: Synchronization factor is 18.33726938847482.
-22:24:10; echo: MOTSYNC: Evaluate synchronization at microstep position 0.0
-22:24:12; echo: MOTSYNC: Synchronization factor is 28.6595991124009.
-22:24:12; echo: MOTSYNC: Evaluate synchronization at microstep position 8.0
-22:24:14; echo: MOTSYNC: Synchronization factor is 46.8069367532272.
-22:24:14; echo: MOTSYNC: Evaluate synchronization at microstep position 16.0
-22:24:16; echo: MOTSYNC: Synchronization factor is 62.87347487455113.
-22:24:16; echo: MOTSYNC: Evaluate synchronization at microstep position -12.0
-22:24:18; echo: MOTSYNC: Synchronization factor is 8.183742076236035.
-22:24:18; echo: MOTSYNC: Evaluate synchronization at microstep position -20.0
-22:24:20; echo: MOTSYNC: Synchronization factor is 2.7796217335183773.
-22:24:20; echo: MOTSYNC: Evaluate synchronization at microstep position -14.0
-22:24:22; echo: MOTSYNC: Synchronization factor is 3.207420021822505.
-22:24:22; echo: MOTSYNC: Evaluate synchronization at microstep position -18.0
-22:24:24; echo: MOTSYNC: Synchronization factor is 8.369112710219913.
-22:24:24; echo: MOTSYNC: Evaluate synchronization at microstep position -15.0
-22:24:26; echo: MOTSYNC: Synchronization factor is 15.572115661919586.
-22:24:26; echo: MOTSYNC: Evaluate synchronization at microstep position -17.0
-22:24:28; echo: MOTSYNC: Synchronization factor is 13.91230988006706.
-22:24:28; echo: MOTSYNC: Final y synchronization factor is 2.1976272697568
-22:24:28; echo: MOTSYNC: Final position is -16 microstep(s)
-22:24:28; echo: MOTSYNC: Done!
+$ MOTSYNC_SYNC
+MOTSYNC: start (32 microsteps, fullstep 0.2 mm)
+MOTSYNC: x 0: 53.1
+MOTSYNC: x 8: 185.7
+MOTSYNC: x -8: 158.4
+MOTSYNC: x -4: 61.9
+MOTSYNC: x 4: 135.0
+MOTSYNC: x -2: 9.6
+MOTSYNC: x -1: 28.8
+MOTSYNC: x -3: 32.2
+MOTSYNC: x done: -2 microsteps, factor 9.6 (8 measurements)
+MOTSYNC: y 0: 102.1
+MOTSYNC: y 8: 248.6
+MOTSYNC: y -8: 364.7
+MOTSYNC: y 4: 45.9
+MOTSYNC: y 2: 33.8
+MOTSYNC: y 3: 11.4
+MOTSYNC: y done: 3 microsteps, factor 11.4 (6 measurements)
 ```

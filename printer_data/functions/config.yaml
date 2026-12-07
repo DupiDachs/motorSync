@@ -1,6 +1,9 @@
 functions:
+  start_accel_call:
+    path: /home/pi/klipper_functions/motorSync_accel.py
+    function: start_accel
   get_noise_call:
-    path: /home/pi/klipper_functions/motorSync_noise.py
+    path: /home/pi/klipper_functions/motorSync_accel.py
     function: get_noise
   get_accel_call:
     path: /home/pi/klipper_functions/motorSync_accel.py
