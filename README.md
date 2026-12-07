@@ -6,6 +6,8 @@ WARNING: Please apply the script standalone first. Check the output. If everythi
 
 [Update 2026-July-14]: Range parameter added (can be used like 'MOTSYNC_SYNC RANGE=0.25' for optimizing within a range of a quarter of a fullstep). Accelerometer is now read from config. No need to adapt in Macro.
 
+[Update 2026-December]: Adaptive search that stops as soon as the minimum is confirmed. `range` is now the search limit and defaults to +/- 2 fullsteps (a stepper's whole electrical cycle); the new `initial_step` (default a quarter fullstep) is the step the search starts with. Both can be given per call: `MOTSYNC_SYNC RANGE=2.0 STEP=0.25`. A result at the search limit is reported as a warning.
+
 ## Prerequisite
 
 Install https://github.com/droans/klipper_extras (i.e. https://github.com/droans/klipper_extras/tree/main/extended_macro). The synchronization procedure makes use of python scripts from within klipper Macros.
@@ -53,7 +55,17 @@ The synchronization macro is executed with `MOTSYNC_SYNC`. Call this before star
 
 ## Some background
 
-The Macro does not use any delayed gcode. This is achieved by having a constant number of vibration runs required to obtain the best synchronization at the expense of a somewhat larger runtime.
+The Macro does not use any delayed gcode, PAUSE or RESUME, and it still stops as soon as it is done.
+Klipper expands a macro's template once, when the macro is called, and a macro cannot call itself. Nested macros, however, are only expanded when they are reached.
+`MOTSYNC_OPTIMIZE_AXIS` therefore schedules up to `max_iter` calls of `MOTSYNC_STEP`. Each step reads the current search state, takes at most one measurement and does nothing once the minimum has been found.
+
+The search per axis:
+1. Measure the current position.
+2. Walk downhill with `initial_step` (a quarter fullstep by default), never leaving `range` (+/- 2 fullsteps by default).
+3. When both neighbours are worse, halve the step and continue on the side of the lower neighbour.
+4. Stop as soon as both neighbours are worse at the finest step (1/32 fullstep, at least one microstep).
+
+Every measurement is cached, so no position is measured twice. Depending on how far off the motors are, this takes about 6 to 12 measurements per axis instead of a fixed number.
 
 The Macro determines static noise of your accelerometer (and gravity) and removes it from the measurement, which makes the approach more reliable.
 
@@ -78,8 +90,10 @@ Differences between the two scripts
 | motor sync factor | determined by highest peaks of magnitude and moving average                           | integrate to determine area of magnitude                  |
 
 motors_sync has a big potential of speedup using the BUZZ Macro of motorSync. In the end, motorSync is faster, but more iterations are performed. Getting a result accurate to a 1/32 fullstep requires 46sec + homing.
+This was measured with the previous fixed-iteration search; the adaptive search usually needs fewer measurements.
 
 ## Example output
+Output of the previous fixed-iteration version. The new version additionally prints a line like `Minimum confirmed at 4 (left ..., here ..., right ...)` and the number of measurements per axis.
 ```
 22:23:29; $ MOTSYNC_SYNC
 22:23:29; echo: MOTSYNC: Starting AWD motor synchronization for
