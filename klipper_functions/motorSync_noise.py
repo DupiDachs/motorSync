@@ -9,13 +9,25 @@ def readCSV():
     data = []
     data = pd.DataFrame(data)
 
-    # Check if file exists
-    for i in range(5):
-        time.sleep(0.1)
+    # Check if file exists (look first, then wait)
+    for i in range(6):
         file_name = [f for f in os.listdir('/tmp') if f.endswith('motorSync.csv')]
         if file_name:
             file_path = '/tmp/' + file_name[0]
             break
+        time.sleep(0.1)
+
+    # The accelerometer writes the file in a background process (Beacon, for
+    # example, opens the final file name and then writes it row by row), so the
+    # file can exist before it is complete. Wait until its size stops changing.
+    if os.path.isfile(file_path):
+        size = -1
+        for i in range(30):
+            new_size = os.path.getsize(file_path)
+            if new_size == size and new_size > 0:
+                break
+            size = new_size
+            time.sleep(0.1)
 
     # Read and delete the processed CSV file
     if os.path.isfile(file_path):
