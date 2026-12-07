@@ -8,6 +8,8 @@ WARNING: Please apply the script standalone first. Check the output. If everythi
 
 [Update 2026-December]: Adaptive search that stops as soon as the minimum is confirmed. `range` is now the search limit and defaults to +/- 2 fullsteps (a stepper's whole electrical cycle); the new `initial_step` (default a quarter fullstep) is the step the search starts with. Both can be given per call: `MOTSYNC_SYNC RANGE=2.0 STEP=0.25`. A result at the search limit is reported as a warning.
 
+[Update 2026-December]: The accelerometer is read directly in memory instead of via `ACCELEROMETER_MEASURE` and CSV files in /tmp. Each measurement waits until its samples have really been recorded (`M400`), and empty or broken measurements are rejected instead of counting as perfect. The console output is condensed to one line per measurement and a result per axis; `motorSync_noise.py` is merged into `motorSync_accel.py` (remove its old link in `~/klipper_functions`).
+
 ## Prerequisite
 
 Install https://github.com/droans/klipper_extras (i.e. https://github.com/droans/klipper_extras/tree/main/extended_macro). The synchronization procedure makes use of python scripts from within klipper Macros.
@@ -23,7 +25,7 @@ Clone the repository in your home directory.
 cd
 git clone https://github.com/DupiDachs/motorSync.git
 ```
-These are the files that evaluate motor synchronization and ADXL noise.
+This is the file that records the accelerometer and evaluates motor synchronization and noise.
 ```
 cd
 mkdir klipper_functions
@@ -88,28 +90,29 @@ Differences between the two scripts
 | PAUSE&RESUME macro| needed to synchronize Python and Klipper                                              | Not needed. Klipper is master of the timing               |
 | motor sync factor | determined by highest peaks of magnitude and moving average                           | integrate to determine area of magnitude                  |
 
-motors_sync has a big potential of speedup using the BUZZ Macro of motorSync. In the end, motorSync is faster, but more iterations are performed. Getting a result accurate to a 1/32 fullstep requires 46sec + homing.
-This was measured with the previous fixed-iteration search; the adaptive search usually needs fewer measurements.
+motors_sync has a big potential of speedup using the BUZZ Macro of motorSync. Getting a result accurate to a 1/32 fullstep took 46sec + homing with the previous fixed-iteration search. With the adaptive search, the example below took 27sec + homing for both axes (16 measurements).
 
 ## Example output
-A VZbot 330 with a Beacon accelerometer and 32 microsteps (Klipper's own "accelerometer measurements started" / "Writing raw accelerometer data" lines are left out).
+A VZbot 330 with a Beacon accelerometer and 32 microsteps.
 ```
 $ MOTSYNC_SYNC
-MOTSYNC: start (32 microsteps, fullstep 0.2 mm)
-MOTSYNC: x 0: 53.1
-MOTSYNC: x 8: 185.7
-MOTSYNC: x -8: 158.4
-MOTSYNC: x -4: 61.9
-MOTSYNC: x 4: 135.0
-MOTSYNC: x -2: 9.6
-MOTSYNC: x -1: 28.8
-MOTSYNC: x -3: 32.2
-MOTSYNC: x done: -2 microsteps, factor 9.6 (8 measurements)
-MOTSYNC: y 0: 102.1
-MOTSYNC: y 8: 248.6
-MOTSYNC: y -8: 364.7
-MOTSYNC: y 4: 45.9
-MOTSYNC: y 2: 33.8
-MOTSYNC: y 3: 11.4
-MOTSYNC: y done: 3 microsteps, factor 11.4 (6 measurements)
+MOTSYNC: start (beacon, 32 microsteps, fullstep 0.2 mm)
+MOTSYNC: x 0: 244.0
+MOTSYNC: x 8: 13.5
+MOTSYNC: x 16: 465.3
+MOTSYNC: x 4: 153.8
+MOTSYNC: x 12: 188.0
+MOTSYNC: x 6: 82.6
+MOTSYNC: x 10: 94.1
+MOTSYNC: x 7: 35.9
+MOTSYNC: x 9: 39.3
+MOTSYNC: x done: 8 microsteps, factor 13.5 (9 measurements)
+MOTSYNC: y 0: 39.7
+MOTSYNC: y 8: 339.3
+MOTSYNC: y -8: 301.0
+MOTSYNC: y -4: 180.8
+MOTSYNC: y 4: 122.1
+MOTSYNC: y 2: 30.1
+MOTSYNC: y 1: 15.4
+MOTSYNC: y done: 1 microsteps, factor 15.4 (7 measurements)
 ```
